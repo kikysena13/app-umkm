@@ -1,0 +1,93 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+enum MemberRole {
+  OWNER
+  ADMIN
+  CASHIER
+  STAFF
+}
+
+enum TransactionType {
+  INCOME
+  EXPENSE
+}
+
+model User {
+  id           Int              @id @default(autoincrement())
+  name         String
+  email        String           @unique
+  passwordHash String
+  memberships  BusinessMember[]
+  transactions Transaction[]    @relation("CreatedTransactions")
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+}
+
+model Business {
+  id           Int              @id @default(autoincrement())
+  name         String
+  businessType String?
+  description  String?          @db.Text
+  members      BusinessMember[]
+  categories   Category[]
+  transactions Transaction[]
+  budgets      Budget[]
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+}
+
+model BusinessMember {
+  id         Int        @id @default(autoincrement())
+  userId     Int
+  businessId Int
+  role       MemberRole @default(OWNER)
+  user       User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  business   Business   @relation(fields: [businessId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, businessId])
+}
+
+model Category {
+  id           Int             @id @default(autoincrement())
+  businessId   Int
+  name         String
+  type         TransactionType
+  business     Business        @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  transactions Transaction[]
+
+  @@unique([businessId, name, type])
+}
+
+model Transaction {
+  id              Int             @id @default(autoincrement())
+  businessId      Int
+  userId          Int
+  categoryId      Int
+  amount          Decimal         @db.Decimal(15, 2)
+  type            TransactionType
+  description     String?         @db.Text
+  transactionDate DateTime
+  business        Business        @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  user            User            @relation("CreatedTransactions", fields: [userId], references: [id])
+  category        Category        @relation(fields: [categoryId], references: [id])
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+
+  @@index([businessId, transactionDate])
+}
+
+model Budget {
+  id          Int      @id @default(autoincrement())
+  businessId  Int
+  name        String
+  amount      Decimal  @db.Decimal(15, 2)
+  periodStart DateTime
+  periodEnd   DateTime
+  business    Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+}

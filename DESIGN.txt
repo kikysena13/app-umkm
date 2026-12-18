@@ -1,0 +1,91 @@
+Create a polished, responsive web application UI/UX for **UMKM Finance**, an Indonesian financial-management dashboard for small and medium businesses. The product helps business owners record income and expenses, organize categories, monitor cash flow, set budgets, and view financial reports.
+
+## Design direction
+
+- Style: clean, modern, trustworthy SaaS; approachable for non-technical UMKM owners.
+- Visual tone: calm, professional, practical. Avoid banking-app complexity and excessive decoration.
+- Use Indonesian for all visible UI copy, dates, labels, buttons, validation states, and empty states.
+- Primary color: emerald/teal (#059669). Neutrals: slate/gray. Use green for income/success, red for expense/destructive actions, amber for warnings, and blue for informational states.
+- Typography: Inter or a similar clear sans-serif. Prioritize legibility and comfortable spacing.
+- Use an 8px spacing system, rounded cards (12–16px), subtle borders and shadows, accessible contrast, visible keyboard focus, and icons that support—not replace—text labels.
+- Currency format: Indonesian Rupiah, for example `Rp 12.500.000`. Use Indonesian date format, for example `18 Des 2026`.
+
+## Information architecture and navigation
+
+Create a desktop dashboard with a left sidebar and a compact top bar. Sidebar navigation items:
+
+1. Dashboard
+2. Transaksi
+3. Kategori
+4. Laporan
+5. Anggaran
+6. Pengaturan
+
+At the sidebar bottom, include the active business switcher: `Kedai Kopi Nusantara`, role `Owner`, plus user avatar/menu. The top bar includes a page title, current period selector, notification icon, and a prominent primary CTA: `+ Tambah Transaksi`.
+
+For mobile, change the sidebar into a bottom navigation with Dashboard, Transaksi, Laporan, and menu; keep the primary add-transaction action easily reachable.
+
+## Screens to design
+
+### 1. Dashboard (main high-fidelity screen)
+
+Design the default desktop dashboard at 1440px wide and a mobile version at 390px wide.
+
+- Welcome header: `Selamat pagi, Andi` with the business name and period dropdown `Desember 2026`.
+- Four compact summary cards: `Pemasukan`, `Pengeluaran`, `Saldo Bersih`, and `Sisa Anggaran`. Include amount, small period comparison, and understated icon.
+- Primary cash-flow chart: monthly income vs expenses, with a clear legend and date range. Keep chart readable, not decorative.
+- `Transaksi Terbaru` table/card with columns: Date, Description, Category, Type, Amount, and status/action menu. Include 5 realistic local business records.
+- `Pengeluaran per Kategori` donut chart with a compact category breakdown.
+- `Anggaran Bulan Ini` panel showing category budgets, progress bars, and an amber warning when an amount approaches the limit.
+- Include useful empty/loading/error examples as small adjacent component states, not as the primary screen.
+
+### 2. Transactions
+
+- List/table page with title `Transaksi`, total count, search, date-range filter, type filter (Pemasukan/Pengeluaran), category filter, sort, and `+ Tambah Transaksi`.
+- Rows show date, description, category icon/name, payment note, type, amount, and a kebab action menu.
+- Design an add/edit transaction side panel or modal. Fields: type toggle, amount, category, date, description, business selector, and save/cancel buttons.
+- Add clear validation UI for an invalid amount and a destructive delete-confirmation modal.
+
+### 3. Categories
+
+- Separate income and expense category sections/tabs.
+- Category cards or concise list rows with icon, category name, transaction count, and actions.
+- Include an `Tambah Kategori` modal with name, type, color/icon selection.
+
+### 4. Reports
+
+- Financial report page with period selector, filters, export action `Ekspor PDF` and `Ekspor Excel`.
+- Include KPI summary, cash-flow bar/line chart, income/expense comparison, and a detailed report table.
+- Make filters and exported-report actions visibly secondary to understanding the financial summary.
+
+### 5. Budgets
+
+- Budget overview by expense category with allocated amount, spent amount, remaining amount, percentage, and status.
+- Include a warning for `Hampir habis` and an over-budget state.
+- Add a focused modal for creating/editing a budget with period, category, and nominal amount.
+
+### 6. Settings
+
+- Business profile section: business name, type, and description.
+- Member management section with member name, email, role badges (Owner, Admin, Kasir, Staff), and an `Undang Anggota` action.
+- Personal profile and security cards. Use clear hierarchy and avoid crowded settings.
+
+### 7. Authentication
+
+- Create a clean sign-in and registration flow for UMKM Finance.
+- Include email, password, remember-me option, password visibility control, primary CTA, and links between login/register.
+- Use a friendly illustration or abstract finance pattern only if it does not compete with the form.
+
+## Components and interaction states
+
+Create reusable components and document their variants: primary/secondary/destructive buttons, inputs, select, date picker, tabs, badges, alert, empty state, toast, modal, data table, pagination, metric card, chart card, budget progress item, and skeleton loader.
+
+Define hover, focus, disabled, loading, success, error, empty, and destructive states. Do not rely on color alone for meaning. Ensure touch targets and readable table behavior on mobile.
+
+## Output requirements
+
+- Use Auto Layout throughout and create a reusable component library with named variants.
+- Use a 12-column desktop grid and responsive layouts for tablet/mobile.
+- Name frames and layers clearly so React/Tailwind implementation is straightforward.
+- Produce a cohesive design system first, then high-fidelity screens for the seven sections above.
+- Prioritize Dashboard, Transactions, and Add Transaction modal as the most detailed screens.
