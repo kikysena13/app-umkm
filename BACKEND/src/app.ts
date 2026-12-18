@@ -15,7 +15,28 @@ import { userRouter } from './modules/users/user.routes.js'
 export const app = express()
 
 app.use(helmet())
-app.use(cors({ origin: env.FRONTEND_URL, credentials: true }))
+app.use(cors({
+  origin(origin, callback) {
+    if (!origin) {
+      callback(null, true)
+      return
+    }
+
+    try {
+      const requestUrl = new URL(origin)
+      const allowed = origin === env.FRONTEND_URL ||
+        (env.NODE_ENV === 'development' &&
+          (requestUrl.hostname === 'localhost' ||
+            requestUrl.hostname === '127.0.0.1' ||
+            requestUrl.hostname.endsWith('.devtunnels.ms')))
+
+      callback(allowed ? null : new Error('Origin is not allowed by CORS'), allowed)
+    } catch {
+      callback(new Error('Origin is not allowed by CORS'), false)
+    }
+  },
+  credentials: true,
+}))
 app.use(express.json({ limit: '1mb' }))
 app.use(cookieParser())
 
