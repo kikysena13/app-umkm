@@ -68,7 +68,7 @@ export function AppLayout() {
     <div className="min-h-screen bg-[#f5faf7] text-slate-900">
       <aside className="fixed inset-y-0 left-0 z-40 hidden w-[240px] flex-col border-r border-slate-200 bg-white md:flex print:hidden">
         <div className="flex h-[72px] items-center gap-3 border-b border-slate-100 px-5">
-          <div className="grid size-10 place-items-center rounded-lg bg-emerald-600 text-white"><BarChart3 size={20} /></div>
+          <img src="/logo.svg" alt="Logo UMKM Finance" className="size-10 rounded-lg object-cover" />
           <div><div className="font-bold">UMKM Finance</div><div className="text-[10px] font-bold tracking-wider text-slate-400">KEUANGAN USAHA</div></div>
         </div>
         <nav className="flex-1 p-4">

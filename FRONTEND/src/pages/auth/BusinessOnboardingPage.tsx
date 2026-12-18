@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { BarChart3 } from 'lucide-react'
 import { Navigate, useNavigate } from 'react-router-dom'
 import { api } from '../../services/api'
 import { useBusinessStore } from '../../stores/business'
@@ -53,7 +52,7 @@ export function BusinessOnboardingPage() {
   return (
     <main className="grid min-h-screen bg-[#f5faf7] lg:grid-cols-[minmax(280px,.8fr)_1fr]">
       <aside className="hidden flex-col justify-between bg-[linear-gradient(135deg,#126a46_0%,#108ca8_100%)] p-10 text-white lg:flex">
-        <div className="flex items-center gap-3"><span className="grid size-10 place-items-center rounded-lg bg-emerald-400/20"><BarChart3 /></span><span className="text-xl font-bold">UMKM Finance</span></div>
+        <div className="flex items-center gap-3"><img src="/logo.svg" alt="Logo UMKM Finance" className="size-11 rounded-xl object-cover" /><span className="text-xl font-bold">UMKM Finance</span></div>
         <div><p className="text-[11px] font-bold tracking-[.18em] text-emerald-200">LANGKAH PERTAMA</p><h1 className="mt-4 text-4xl font-bold leading-tight">Kenali usaha Anda, mulai tertata.</h1><p className="mt-4 text-sm text-slate-200">Lengkapi profil usaha untuk membuka ruang kerja keuangan Anda.</p></div>
         <p className="text-xs text-slate-300">Data usaha hanya dapat diakses oleh anggotanya.</p>
       </aside>
