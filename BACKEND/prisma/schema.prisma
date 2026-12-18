@@ -13,81 +13,182 @@ enum MemberRole {
   STAFF
 }
 
+enum InvitationRole {
+  ADMIN
+  CASHIER
+  STAFF
+}
+
 enum TransactionType {
   INCOME
   EXPENSE
 }
 
+enum PaymentMethod {
+  CASH
+  BANK_TRANSFER
+  DEBIT_CARD
+  CREDIT_CARD
+  QRIS
+  EWALLET
+  OTHER
+}
+
 model User {
-  id           Int              @id @default(autoincrement())
-  name         String
-  email        String           @unique
-  passwordHash String
-  memberships  BusinessMember[]
-  transactions Transaction[]    @relation("CreatedTransactions")
-  createdAt    DateTime         @default(now())
-  updatedAt    DateTime         @updatedAt
+  id                BigInt               @id @default(autoincrement()) @db.UnsignedBigInt
+  name              String                @db.VarChar(120)
+  email             String                @unique @db.VarChar(191)
+  passwordHash      String                @map("password_hash") @db.VarChar(255)
+  avatarUrl         String?               @map("avatar_url") @db.VarChar(500)
+  isActive          Boolean               @default(true) @map("is_active")
+  emailVerifiedAt   DateTime?             @map("email_verified_at")
+  lastLoginAt       DateTime?             @map("last_login_at")
+  memberships       BusinessMember[]
+  invitationsSent   BusinessInvitation[]  @relation("InvitationSender")
+  transactions      Transaction[]         @relation("TransactionCreator")
+  deletedTransactions Transaction[]       @relation("TransactionDeleter")
+  budgetsCreated    Budget[]
+  auditLogs         AuditLog[]
+  createdAt         DateTime              @default(now()) @map("created_at")
+  updatedAt         DateTime              @updatedAt @map("updated_at")
+
+  @@map("users")
 }
 
 model Business {
-  id           Int              @id @default(autoincrement())
-  name         String
-  businessType String?
-  description  String?          @db.Text
+  id           BigInt               @id @default(autoincrement()) @db.UnsignedBigInt
+  name         String                @db.VarChar(150)
+  businessType String?               @map("business_type") @db.VarChar(100)
+  description  String?               @db.Text
+  currencyCode String                @default("IDR") @map("currency_code") @db.Char(3)
+  timezone     String                @default("Asia/Jakarta") @db.VarChar(64)
+  isActive     Boolean               @default(true) @map("is_active")
   members      BusinessMember[]
+  invitations  BusinessInvitation[]
   categories   Category[]
   transactions Transaction[]
   budgets      Budget[]
-  createdAt    DateTime         @default(now())
-  updatedAt    DateTime         @updatedAt
+  auditLogs    AuditLog[]
+  createdAt    DateTime              @default(now()) @map("created_at")
+  updatedAt    DateTime              @updatedAt @map("updated_at")
+
+  @@map("businesses")
 }
 
 model BusinessMember {
-  id         Int        @id @default(autoincrement())
-  userId     Int
-  businessId Int
+  id         BigInt     @id @default(autoincrement()) @db.UnsignedBigInt
+  userId     BigInt     @map("user_id") @db.UnsignedBigInt
+  businessId BigInt     @map("business_id") @db.UnsignedBigInt
   role       MemberRole @default(OWNER)
+  joinedAt   DateTime   @default(now()) @map("joined_at")
+  createdAt  DateTime   @default(now()) @map("created_at")
   user       User       @relation(fields: [userId], references: [id], onDelete: Cascade)
   business   Business   @relation(fields: [businessId], references: [id], onDelete: Cascade)
 
   @@unique([userId, businessId])
+  @@index([businessId, role])
+  @@map("business_members")
+}
+
+model BusinessInvitation {
+  id              BigInt     @id @default(autoincrement()) @db.UnsignedBigInt
+  businessId      BigInt     @map("business_id") @db.UnsignedBigInt
+  email           String     @db.VarChar(191)
+  role            InvitationRole @default(STAFF)
+  token           String     @unique @db.Char(64)
+  invitedByUserId BigInt     @map("invited_by_user_id") @db.UnsignedBigInt
+  expiresAt       DateTime   @map("expires_at")
+  acceptedAt      DateTime?  @map("accepted_at")
+  revokedAt       DateTime?  @map("revoked_at")
+  createdAt       DateTime   @default(now()) @map("created_at")
+  business        Business   @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  invitedBy       User       @relation("InvitationSender", fields: [invitedByUserId], references: [id], onDelete: Restrict)
+
+  @@index([businessId, email])
+  @@map("business_invitations")
 }
 
 model Category {
-  id           Int             @id @default(autoincrement())
-  businessId   Int
-  name         String
-  type         TransactionType
-  business     Business        @relation(fields: [businessId], references: [id], onDelete: Cascade)
-  transactions Transaction[]
-
-  @@unique([businessId, name, type])
-}
-
-model Transaction {
-  id              Int             @id @default(autoincrement())
-  businessId      Int
-  userId          Int
-  categoryId      Int
-  amount          Decimal         @db.Decimal(15, 2)
-  type            TransactionType
-  description     String?         @db.Text
-  transactionDate DateTime
+  id              BigInt          @id @default(autoincrement()) @db.UnsignedBigInt
+  businessId      BigInt          @map("business_id") @db.UnsignedBigInt
+  name            String          @db.VarChar(100)
+  transactionType TransactionType @map("transaction_type")
+  icon            String          @default("tag") @db.VarChar(50)
+  colorHex        String          @default("#059669") @map("color_hex") @db.Char(7)
+  isArchived      Boolean         @default(false) @map("is_archived")
   business        Business        @relation(fields: [businessId], references: [id], onDelete: Cascade)
-  user            User            @relation("CreatedTransactions", fields: [userId], references: [id])
-  category        Category        @relation(fields: [categoryId], references: [id])
-  createdAt       DateTime        @default(now())
-  updatedAt       DateTime        @updatedAt
+  transactions    Transaction[]
+  budgets         Budget[]
+  createdAt       DateTime        @default(now()) @map("created_at")
+  updatedAt       DateTime        @updatedAt @map("updated_at")
 
-  @@index([businessId, transactionDate])
+  @@unique([businessId, name, transactionType])
+  @@index([businessId, transactionType, isArchived])
+  @@map("categories")
 }
 
 model Budget {
-  id          Int      @id @default(autoincrement())
-  businessId  Int
-  name        String
-  amount      Decimal  @db.Decimal(15, 2)
-  periodStart DateTime
-  periodEnd   DateTime
-  business    Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  id                    BigInt   @id @default(autoincrement()) @db.UnsignedBigInt
+  businessId            BigInt   @map("business_id") @db.UnsignedBigInt
+  categoryId            BigInt   @map("category_id") @db.UnsignedBigInt
+  amount                Decimal  @db.Decimal(15, 2)
+  periodStart           DateTime @map("period_start") @db.Date
+  periodEnd             DateTime @map("period_end") @db.Date
+  alertThresholdPercent Decimal  @default(80) @map("alert_threshold_percent") @db.Decimal(5, 2)
+  createdByUserId       BigInt   @map("created_by_user_id") @db.UnsignedBigInt
+  business              Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  category              Category @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  createdBy             User     @relation(fields: [createdByUserId], references: [id], onDelete: Restrict)
+  createdAt             DateTime @default(now()) @map("created_at")
+  updatedAt             DateTime @updatedAt @map("updated_at")
+
+  @@unique([businessId, categoryId, periodStart, periodEnd])
+  @@index([businessId, periodStart, periodEnd])
+  @@map("budgets")
+}
+
+model Transaction {
+  id              BigInt        @id @default(autoincrement()) @db.UnsignedBigInt
+  businessId      BigInt        @map("business_id") @db.UnsignedBigInt
+  categoryId      BigInt        @map("category_id") @db.UnsignedBigInt
+  createdByUserId BigInt        @map("created_by_user_id") @db.UnsignedBigInt
+  transactionType TransactionType @map("transaction_type")
+  amount          Decimal       @db.Decimal(15, 2)
+  paymentMethod   PaymentMethod @default(CASH) @map("payment_method")
+  referenceNumber String?       @map("reference_number") @db.VarChar(100)
+  description     String        @db.VarChar(500)
+  transactionDate DateTime      @map("transaction_date") @db.Date
+  deletedAt       DateTime?     @map("deleted_at")
+  deletedByUserId BigInt?       @map("deleted_by_user_id") @db.UnsignedBigInt
+  business        Business      @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  category        Category      @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  createdBy       User          @relation("TransactionCreator", fields: [createdByUserId], references: [id], onDelete: Restrict)
+  deletedBy       User?         @relation("TransactionDeleter", fields: [deletedByUserId], references: [id], onDelete: Restrict)
+  createdAt       DateTime      @default(now()) @map("created_at")
+  updatedAt       DateTime      @updatedAt @map("updated_at")
+
+  @@index([businessId, transactionDate, transactionType])
+  @@index([businessId, categoryId, transactionDate])
+  @@index([businessId, deletedAt, transactionDate])
+  @@map("transactions")
+}
+
+model AuditLog {
+  id          BigInt    @id @default(autoincrement()) @db.UnsignedBigInt
+  businessId  BigInt?   @map("business_id") @db.UnsignedBigInt
+  actorUserId BigInt?   @map("actor_user_id") @db.UnsignedBigInt
+  entityType  String    @map("entity_type") @db.VarChar(50)
+  entityId    BigInt?   @map("entity_id") @db.UnsignedBigInt
+  action      String    @db.VarChar(50)
+  oldValues   Json?     @map("old_values")
+  newValues   Json?     @map("new_values")
+  ipAddress   String?   @map("ip_address") @db.VarChar(45)
+  userAgent   String?   @map("user_agent") @db.VarChar(500)
+  business    Business? @relation(fields: [businessId], references: [id], onDelete: SetNull)
+  actor       User?     @relation(fields: [actorUserId], references: [id], onDelete: SetNull)
+  createdAt   DateTime  @default(now()) @map("created_at")
+
+  @@index([businessId, createdAt])
+  @@index([entityType, entityId])
+  @@map("audit_logs")
 }
